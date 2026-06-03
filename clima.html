@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Clima en Tiempo Real</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8; /* Celeste neon */
+      --primary-hover: #0ea5e9;
+      --accent: #f43f5e; /* Coral accent */
+      --shadow-premium: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      z-index: 10;
+    }
+
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+      text-align: center;
+      background: linear-gradient(135deg, #ffffff 40%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.8rem;
+      text-align: center;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2.2rem;
+      box-shadow: var(--shadow-premium);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: relative;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 0.85rem 1.1rem;
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    button {
+      padding: 0.85rem 1.3rem;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      border: none;
+      border-radius: 14px;
+      color: #0f172a;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .weather-info {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .city-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 0.3rem;
+    }
+
+    .country-code {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .weather-icon {
+      font-size: 4.5rem;
+      margin: 1rem 0 0.5rem 0;
+      filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.3));
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .temp-display {
+      font-family: 'Outfit', sans-serif;
+      font-size: 3.8rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .temp-display span {
+      font-size: 1.8rem;
+      font-weight: 400;
+      color: var(--primary);
+      margin-top: 0.3rem;
+    }
+
+    .weather-desc {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      width: 100%;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 1.2rem;
+    }
+
+    .detail-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .detail-card .value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .detail-card .label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .loading, .error-msg {
+      display: none;
+      text-align: center;
+      padding: 1.5rem 0;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .error-msg {
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.05);
+      border-radius: 50%;
+      border-top: 3px solid var(--primary);
+      width: 28px;
+      height: 28px;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 0.8rem auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌤️ Portal del Clima</h1>
+    <p class="subtitle">Consulta meteorológica en tiempo real mediante Open-Meteo</p>
+
+    <div class="card">
+      <div class="search-box">
+        <input type="text" id="city-input" placeholder="Ingresa una ciudad (ej. Madrid, Tokyo)" />
+        <button id="search-btn">Buscar</button>
+      </div>
+
+      <!-- Spinner de Carga -->
+      <div class="loading" id="loading-spinner">
+        <div class="spinner"></div>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Obteniendo coordenadas y reporte de clima...</p>
+      </div>
+
+      <!-- Mensaje de Error -->
+      <div class="error-msg" id="error-message">
+        Ciudad no encontrada. Por favor, intenta de nuevo.
+      </div>
+
+      <!-- Información del Clima -->
+      <div class="weather-info" id="weather-results">
+        <div>
+          <span class="city-name" id="display-city">-</span>
+          <span class="country-code" id="display-country">-</span>
+        </div>
+        
+        <div class="weather-icon" id="display-icon">☀️</div>
+        
+        <div class="temp-display">
+          <span id="display-temp">-</span><span>°C</span>
+        </div>
+        
+        <div class="weather-desc" id="display-desc">-</div>
+        
+        <div class="details-grid">
+          <div class="detail-card">
+            <span class="value" id="display-feels-like">-</span>
+            <span class="label">Sensación Térmica</span>
+          </div>
+          <div class="detail-card">
+            <span class="value" id="display-coords">-</span>
+            <span class="label">Coordenadas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cityInput     = document.getElementById('city-input');
+    const searchBtn     = document.getElementById('search-btn');
+    const spinner       = document.getElementById('loading-spinner');
+    const errorMessage  = document.getElementById('error-message');
+    const weatherResults= document.getElementById('weather-results');
+
+    // Mapeo de códigos WMO Weather Code a descripciones en Español y Emojis
+    function mapWeatherCode(code) {
+      const mapping = {
+        0: { desc: 'Soleado / Cielo Despejado', icon: '☀️' },
+        1: { desc: 'Principalmente Despejado', icon: '🌤️' },
+        2: { desc: 'Parcialmente Nublado', icon: '⛅' },
+        3: { desc: 'Nublado', icon: '☁️' },
+        45: { desc: 'Niebla', icon: '🌫️' },
+        48: { desc: 'Niebla con Escarcha', icon: '🌫️' },
+        51: { desc: 'Llovizna Ligera', icon: '🌧️' },
+        53: { desc: 'Llovizna Moderada', icon: '🌧️' },
+        55: { desc: 'Llovizna Densa', icon: '🌧️' },
+        61: { desc: 'Lluvia Débil', icon: '🌧️' },
+        63: { desc: 'Lluvia Moderada', icon: '🌧️' },
+        65: { desc: 'Lluvia Fuerte', icon: '🌧️' },
+        71: { desc: 'Nevada Ligera', icon: '❄️' },
+        73: { desc: 'Nevada Moderada', icon: '❄️' },
+        75: { desc: 'Nevada Fuerte', icon: '❄️' },
+        80: { desc: 'Chubascos Ligeros de Lluvia', icon: '🌦️' },
+        81: { desc: 'Chubascos Moderados', icon: '🌦️' },
+        82: { desc: 'Chubascos Violentos', icon: '🌧️' },
+        95: { desc: 'Tormenta Eléctrica', icon: '⛈️' },
+        96: { desc: 'Tormenta Eléctrica con Granizo', icon: '⛈️' },
+        99: { desc: 'Tormenta Eléctrica Severa', icon: '⛈️' }
+      };
+      
+      return mapping[code] || { desc: 'Nublado', icon: '☁️' };
+    }
+
+    async function fetchWeather() {
+      const cityName = cityInput.value.trim();
+      if (!cityName) return;
+
+      // Limpiar UI anterior
+      weatherResults.style.display = 'none';
+      errorMessage.style.display = 'none';
+      spinner.style.display = 'block';
+
+      try {
+        // Paso 1: Consultar coordenadas por nombre de ciudad (Geocoding API de Open-Meteo)
+        const geocodeUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=es&format=json`;
+        const geoResponse = await fetch(geocodeUrl);
+        
+        if (!geoResponse.ok) {
+          throw new Error('Error al consultar el servicio de geolocalización.');
+        }
+
+        const geoData = await geoResponse.json();
+
+        if (!geoData.results || geoData.results.length === 0) {
+          spinner.style.display = 'none';
+          errorMessage.style.display = 'block';
+          errorMessage.textContent = '❌ Ciudad no encontrada. Prueba con otro nombre.';
+          return;
+        }
+
+        const cityObj = geoData.results[0];
+        const lat = cityObj.latitude;
+        const lon = cityObj.longitude;
+        const displayName = cityObj.name;
+        const country = cityObj.country || cityObj.admin1 || '';
+
+        // Paso 2: Consultar clima actual con latitud y longitud
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&timezone=auto`;
+        const weatherResponse = await fetch(weatherUrl);
+
+        if (!weatherResponse.ok) {
+          throw new Error('Error al consultar los datos del clima.');
+        }
+
+        const weatherData = await weatherResponse.json();
+        
+        if (!weatherData.current) {
+          throw new Error('No se recibieron datos climáticos válidos.');
+        }
+
+        const temp = weatherData.current.temperature_2m;
+        const feelsLike = weatherData.current.apparent_temperature;
+        const wCode = weatherData.current.weather_code;
+        const climate = mapWeatherCode(wCode);
+
+        // Paso 3: Renderizar resultados
+        document.getElementById('display-city').textContent = displayName;
+        document.getElementById('display-country').textContent = country;
+        document.getElementById('display-temp').textContent = temp.toFixed(1);
+        document.getElementById('display-icon').textContent = climate.icon;
+        document.getElementById('display-desc').textContent = climate.desc;
+        document.getElementById('display-feels-like').textContent = `${feelsLike.toFixed(1)}°C`;
+        document.getElementById('display-coords').textContent = `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
+
+        spinner.style.display = 'none';
+        weatherResults.style.display = 'flex';
+      } catch (err) {
+        spinner.style.display = 'none';
+        errorMessage.style.display = 'block';
+        errorMessage.textContent = '❌ Hubo un error de conexión con la API climática.';
+        console.error(err);
+      }
+    }
+
+    // Permitir buscar con la tecla Enter
+    cityInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        fetchWeather();
+      }
+    });
+
+    searchBtn.addEventListener('click', fetchWeather);
+  </script>
+</body>
+</html>

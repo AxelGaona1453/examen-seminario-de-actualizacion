@@ -1,0 +1,40 @@
+Tema 1
+
+1 - ¿Un modelo contiene todos los datos posibles existentes en el universo conocido para su entrenamiento? justifique su respuesta.
+Respuesta:
+No, un modelo no contiene todos los datos posibles del universo. El entrenamiento se realiza sobre una muestra representativa (dataset). El objetivo fundamental del aprendizaje automático es la generalización, es decir, aprender patrones a partir de los datos de entrenamiento para realizar predicciones correctas sobre datos nuevos y no vistos. Si un modelo tuviera todos los datos posibles del universo, no requeriría predecir nada, simplemente sería una base de datos de consulta. Además, recolectar y procesar todos los datos existentes en el universo es computacional y físicamente imposible.
+
+2 - Explique lo que permite hacer la función tf.tidy() y tf.dispose().
+Respuesta:
+En TensorFlow.js, la gestión de memoria es manual y crítica ya que los tensores se almacenan en la GPU (memoria WebGL) o en memoria nativa C++ (en Node.js), que no son recolectadas automáticamente por el recolector de basura (garbage collector) de JavaScript.
+- tf.dispose(): Permite liberar manualmente la memoria asignada a un tensor específico que ya no se va a utilizar.
+- tf.tidy(): Ejecuta una función y limpia automáticamente todos los tensores intermedios que se crearon dentro de ella (liberando su memoria), excepto el tensor que la función retorna. Esto es sumamente útil para evitar fugas de memoria (memory leaks) de forma limpia y automática.
+
+3 - ¿Cuál es la diferencia entre el aprendizaje supervisado y el aprendizaje no supervisado?, 
+    cuando no tenemos datos etiquetados de un problema en particular donde queremos implementar 
+	aprendizaje automático, que tipo de aprendizaje se recomienda utilizar?.
+Respuesta:
+- Aprendizaje Supervisado: Se entrena el modelo utilizando un conjunto de datos etiquetados, donde cada entrada está asociada con la respuesta correcta (etiqueta). El modelo aprende a mapear entradas con salidas (ej. clasificación de imágenes de perros/gatos, predicción del precio de viviendas, o la fórmula y = 2x - 9).
+- Aprendizaje No Supervisado: Se entrena con datos no etiquetados. El modelo debe encontrar patrones, estructuras o agrupaciones inherentes por sí mismo sin guía externa (ej. segmentación de clientes mediante clustering K-Means o reducción de dimensionalidad con PCA).
+- Recomendación sin datos etiquetados: Si no se tienen datos etiquetados, se recomienda utilizar Aprendizaje No Supervisado para explorar la estructura de los datos (agrupar similitudes) o, de ser viable, técnicas de etiquetado manual, semi-supervisado o generación sintética de etiquetas si el problema requiere un enfoque supervisado.
+
+4 – Explique la diferencia de Función Síncrona y Asíncrona, dibuje un pequeño diagrama que explique cómo funcionan los dos métodos 
+    y adjúntelo al examen en formato jpg .
+Respuesta:
+- Función Síncrona: Se ejecuta de manera secuencial y bloqueante. El hilo de ejecución principal inicia la tarea y se detiene (se bloquea) a esperar a que finalice para poder continuar con la siguiente línea de código.
+- Función Asíncrona: Se ejecuta de manera no bloqueante. Inicia la tarea y devuelve el control al hilo de ejecución principal de forma inmediata, permitiendo al programa seguir ejecutando otras instrucciones. Una vez que la tarea asíncrona finaliza, su resultado es procesado a través de callbacks, promesas o la estructura async/await.
+- Diagrama adjunto: Se ha generado y guardado en la carpeta del examen el archivo "diagrama.jpg" con la representación visual detallada de ambos flujos de ejecución.
+
+5 - Se adjuntan dos archivos: un servidor sistema.js y un frontend index.html.  
+    hacer los ajustes necesarios para el el sistema funcione con la Formula:  y = 2x - 9 
+	y el Backend en el Puerto 8080. Agregar la Grafica de perdida.
+(Completado en sistema.js e index.html, ver README.md para instrucciones)
+
+6 - El alumno debe crear una página web simple (HTML, CSS y JavaScript) que, 
+    al ingresar el nombre de una ciudad, muestre la temperatura actual, 
+	la sensación térmica y una breve descripción del clima (soleado, nublado, etc.).
+	Para ello debe utilizar una API gratuita de internet.
+(Completado en clima.html, ver README.md para detalles)
+
+Entrega de ejercicios: Entregar una carpeta .zip con los dos archivos modificados y un README.md que explique 
+                       cómo ejecutar el sistema. No incluir node_modules ni librerias extras solo los archivos con código fuente.

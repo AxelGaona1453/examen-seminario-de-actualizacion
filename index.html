@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modelando Ecuaciones</title>
+  <!-- Google Fonts para tipografía premium -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js para la gráfica de pérdida -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top, #181920 0%, #0d0e12 100%);
+      --card-bg: rgba(30, 32, 45, 0.6);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary: #f59e0b; /* Ambar neon */
+      --primary-hover: #d97706;
+      --secondary: #3b82f6; /* Azul moderno */
+      --secondary-hover: #2563eb;
+      --success: #10b981; /* Verde esmeralda */
+      --danger: #ef4444;
+      --shadow-premium: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      z-index: 10;
+    }
+
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+      text-align: center;
+      background: linear-gradient(135deg, #ffffff 40%, #ffdf7e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .subtitle code {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      color: var(--primary);
+      font-weight: 600;
+      font-family: monospace;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2.2rem;
+      box-shadow: var(--shadow-premium);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    .step-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.85rem;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #btn-train {
+      background: linear-gradient(135deg, var(--secondary) 0%, #1d4ed8 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+    }
+
+    #btn-train:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+    }
+
+    #btn-predict {
+      background: linear-gradient(135deg, var(--primary) 0%, #d97706 100%);
+      color: #111827;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    }
+
+    #btn-predict:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+    }
+
+    #resultado {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      min-height: 2.5rem;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      line-height: 1.5;
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .hint strong {
+      color: var(--primary);
+    }
+
+    /* Animación de carga para el botón */
+    .spinner {
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top: 2px solid #fff;
+      width: 16px;
+      height: 16px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚙️ Red Neuronal - Regresión Lineal</h1>
+    <p class="subtitle">Entrena un modelo para aprender la fórmula <code>y = 2x - 9</code></p>
+
+    <div class="card">
+      <div class="step-group">
+        <label>Paso 1: Entrenamiento del Modelo</label>
+        <button id="btn-train">
+          <span id="btn-train-text">Entrenar modelo</span>
+        </button>
+      </div>
+
+      <div class="step-group">
+        <label for="input-x">Paso 2: Ingrese un valor de X para predecir</label>
+        <input type="number" id="input-x" placeholder="Ej: 10" />
+      </div>
+
+      <button id="btn-predict">Predecir Y</button>
+
+      <div id="resultado">- Presiona entrenar para comenzar -</div>
+
+      <div class="chart-container" id="chart-wrapper">
+        <canvas id="lossChart"></canvas>
+      </div>
+
+      <div class="hint">
+        <strong>Detalles técnicos:</strong><br>
+        El backend Node.js corre en <code>http://localhost:8080</code>.<br>
+        El modelo se entrena durante 450 épocas utilizando SGD y MSE.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const btnTrain      = document.getElementById('btn-train');
+    const btnPredict    = document.getElementById('btn-predict');
+    const inputX        = document.getElementById('input-x');
+    const resultado     = document.getElementById('resultado');
+    const chartWrapper  = document.getElementById('chart-wrapper');
+    
+    let lossChart = null;
+
+    async function entrenar() {
+      // Configurar UI para el estado cargando
+      const originalText = btnTrain.innerHTML;
+      btnTrain.innerHTML = '<div class="spinner"></div><span>Entrenando modelo...</span>';
+      btnTrain.disabled = true;
+      resultado.textContent = 'Entrenando modelo en el backend (450 épocas)...';
+      resultado.style.color = 'var(--primary)';
+      chartWrapper.style.display = 'none';
+
+      try {
+        const response = await fetch('http://localhost:8080/train', {
+          method: 'POST'
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Error en el servidor: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.status === 'ok') {
+          resultado.innerHTML = '✨ ¡Modelo entrenado con éxito!';
+          resultado.style.color = 'var(--success)';
+          
+          if (data.losses && data.losses.length > 0) {
+            dibujarGrafica(data.losses);
+          }
+        } else {
+          resultado.textContent = '❌ Error al entrenar: ' + data.message;
+          resultado.style.color = 'var(--danger)';
+        }
+      } catch (err) {
+        resultado.textContent = '❌ Error de conexión con el backend (Puerto 8080)';
+        resultado.style.color = 'var(--danger)';
+        console.error(err);
+      } finally {
+        btnTrain.innerHTML = originalText;
+        btnTrain.disabled = false;
+      }
+    }
+
+    async function predecir() {
+      const valX = parseFloat(inputX.value);
+      if (isNaN(valX)) {
+        resultado.textContent = '⚠️ Por favor, ingrese un número válido para X';
+        resultado.style.color = 'var(--primary)';
+        return;
+      }
+
+      resultado.textContent = 'Calculando predicción...';
+      resultado.style.color = 'var(--primary)';
+
+      try {
+        const response = await fetch('http://localhost:8080/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ x: valX })
+        });
+        
+        if (response.status === 400) {
+          resultado.textContent = '⚠️ Primero debes entrenar el modelo.';
+          resultado.style.color = 'var(--primary)';
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(`Error en el servidor: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        
+        if (data.status === 'ok') {
+          const predY = data.y;
+          const formulaY = 2 * valX - 9;
+          const errorRel = Math.abs((predY - formulaY) / (formulaY || 1)) * 100;
+          
+          resultado.innerHTML = `
+            <div>Predicción: <strong>Y ≈ ${predY.toFixed(4)}</strong></div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem;">
+              Teórico (y = 2x - 9): <strong>${formulaY}</strong> (Error: ${errorRel.toFixed(2)}%)
+            </div>
+          `;
+          resultado.style.color = 'var(--success)';
+        } else {
+          resultado.textContent = '❌ Error: ' + data.message;
+          resultado.style.color = 'var(--danger)';
+        }
+      } catch (err) {
+        resultado.textContent = '❌ Error de conexión con el backend (Puerto 8080)';
+        resultado.style.color = 'var(--danger)';
+        console.error(err);
+      }
+    }
+
+    function dibujarGrafica(losses) {
+      chartWrapper.style.display = 'block';
+      const ctx = document.getElementById('lossChart').getContext('2d');
+      
+      const labels = losses.map((_, index) => index + 1);
+      
+      if (lossChart) {
+        lossChart.destroy();
+      }
+      
+      lossChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Pérdida (MSE)',
+            data: losses,
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.08)',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            fill: true,
+            tension: 0.2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: 'Época',
+                color: '#9ca3af',
+                font: { size: 10, weight: 'bold' }
+              },
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#9ca3af', font: { size: 9 }, maxTicksLimit: 8 }
+            },
+            y: {
+              title: {
+                display: true,
+                text: 'Pérdida',
+                color: '#9ca3af',
+                font: { size: 10, weight: 'bold' }
+              },
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#9ca3af', font: { size: 9 } }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+    }
+
+    btnTrain.addEventListener('click',   entrenar);
+    btnPredict.addEventListener('click', predecir);
+  </script>
+</body>
+</html>
