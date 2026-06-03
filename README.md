@@ -26,7 +26,7 @@ El servidor backend utiliza Node.js y requiere la biblioteca TensorFlow.js.
 
 1. Abre una terminal (CMD o PowerShell) en la carpeta del proyecto:
    ```bash
-   cd c:\Users\axelg\Downloads\Tema-1
+   cd (en donde se haya descomprimido el archivo, en mi caso es) c:\Users\axelg\Downloads\Tema-1
    ```
 2. Instala la versión de TensorFlow.js pura para evitar errores de compilación binaria en versiones recientes de Node (como Node 24):
    ```bash
