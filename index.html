@@ -359,8 +359,14 @@
             <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem;">
               Teórico (y = 2x - 9): <strong>${formulaY}</strong> (Error: ${errorRel.toFixed(2)}%)
             </div>
+            <div style="font-size: 0.75rem; color: var(--primary); margin-top: 0.5rem; font-style: italic;">
+              Auto-entrenamiento iniciando en breve...
+            </div>
           `;
           resultado.style.color = 'var(--success)';
+          
+          // Entrenar automáticamente al terminar la predicción
+          setTimeout(entrenar, 2500);
         } else {
           resultado.textContent = '❌ Error: ' + data.message;
           resultado.style.color = 'var(--danger)';
